@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>flashcards — spaced repetition with SM-2</title>
+  <meta name="description" content="Local-first flashcard app with real SM-2 spaced repetition scheduling, deck management, and JSON persistence. No accounts, no network.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="logic.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <a class="brand" href="./">
+      <span class="brand-icon" aria-hidden="true"><span></span></span>
+      <span>flashcards</span>
+    </a>
+    <p class="tagline">Study a little every day. SM-2 scheduling keeps your data in this browser.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Decks">
+      <h2 class="sidebar-title">Decks</h2>
+      <div id="deck-list" class="deck-list" role="tablist" aria-label="Your decks"></div>
+      <form id="new-deck-form" class="new-deck" novalidate>
+        <label class="sr-only" for="new-deck-name">New deck name</label>
+        <input id="new-deck-name" type="text" placeholder="New deck name" maxlength="40" autocomplete="off">
+        <button type="submit" class="btn small">+ Add</button>
+      </form>
+      <p id="deck-error" class="form-error" role="alert" hidden></p>
+    </aside>
+
+    <main class="workspace">
+      <div class="workspace-head">
+        <h1 id="deck-title">Deck</h1>
+        <div class="view-tabs" role="tablist" aria-label="Deck view">
+          <button id="tab-review" type="button" class="view-tab" role="tab" aria-selected="true">Review</button>
+          <button id="tab-manage" type="button" class="view-tab" role="tab" aria-selected="false">Manage cards</button>
+        </div>
+      </div>
+
+      <section id="view-review" aria-label="Review session">
+        <ul class="stats" aria-label="Deck statistics">
+          <li><span class="stat-label">Due</span><strong id="stat-due">0</strong></li>
+          <li><span class="stat-label">New</span><strong id="stat-fresh">0</strong></li>
+          <li><span class="stat-label">Mature</span><strong id="stat-mature">0</strong></li>
+          <li><span class="stat-label">Total</span><strong id="stat-total">0</strong></li>
+          <li><span class="stat-label">Avg ease</span><strong id="stat-ease">0</strong></li>
+        </ul>
+
+        <p id="review-notice" class="review-notice" role="status" aria-live="polite"></p>
+
+        <div id="review-empty" class="empty-panel" hidden>
+          <h2 id="review-empty-title">All caught up</h2>
+          <p id="review-empty-text"></p>
+          <button id="empty-manage-btn" type="button" class="btn">Manage cards</button>
+        </div>
+
+        <div id="review-session" hidden>
+          <p id="review-progress" class="review-progress"></p>
+          <article id="flashcard" class="flashcard" tabindex="-1" aria-live="polite">
+            <div class="card-face">
+              <span class="face-label">Question</span>
+              <p id="card-front" class="card-front"></p>
+            </div>
+            <div id="card-answer" class="card-answer" hidden>
+              <span class="face-label">Answer</span>
+              <p id="card-back" class="card-back"></p>
+            </div>
+          </article>
+
+          <div id="reveal-row" class="reveal-row">
+            <button id="show-answer-btn" type="button" class="btn primary big">Show answer <kbd>Space</kbd></button>
+          </div>
+
+          <div id="grade-row" class="grade-row" hidden>
+            <p class="grade-hint" id="grade-hint">How did you do? Press <kbd>1</kbd>–<kbd>4</kbd> or click a button.</p>
+            <div id="grade-buttons" class="grade-buttons"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-manage" aria-label="Manage cards" hidden>
+        <div class="panel">
+          <form id="card-form" class="card-form" novalidate>
+            <div class="field">
+              <label for="card-front-input">Front (question)</label>
+              <textarea id="card-front-input" rows="2" placeholder="e.g. What is the capital of Japan?" maxlength="300"></textarea>
+            </div>
+            <div class="field">
+              <label for="card-back-input">Back (answer)</label>
+              <textarea id="card-back-input" rows="2" placeholder="e.g. Tokyo" maxlength="500"></textarea>
+            </div>
+            <p id="card-error" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn primary">Add card</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Cards <span id="manage-count" class="count"></span></h2>
+            <button id="delete-deck-btn" type="button" class="link-danger">Delete deck</button>
+          </div>
+          <ul id="manage-list" class="manage-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <p>flashcards stores everything in <code>localStorage</code>. Clearing site data resets your decks.</p>
+  </footer>
+</div>
+</body>
+</html>
